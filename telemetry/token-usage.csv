@@ -1,0 +1,2 @@
+timestamp_utc,label,session_id,title,model,agent,llm_calls,input,output,reasoning,cache_read,cache_write,cost_usd,reported_tokens_total
+2026-12-27T09:47:28Z,baseline,ses_d495dc3c5ffde8jyuldBXvtyxT,Intel MTL AVStream 摄像头黑苹果驱动,deepseek-v4.1-flash-free,build,109,394014,85160,64783,10386560,0,0.000000,10930517

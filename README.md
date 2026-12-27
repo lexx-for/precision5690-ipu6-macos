@@ -20,6 +20,8 @@
 | `scripts/recon-macos.sh` | 在黑苹果侧抓系统/PCI/USB/ioreg 信息 |
 | `kext/` | `P5690IPU6.kext` 骨架（PCI IPU6 probe + LJCA USB probe + BAR 寄存器 dump） |
 | `reference/` | 上游 Linux 源码（gitignore，`scripts/fetch-reference.sh` 生成） |
+| `tools/token_usage.py` | 只读 OpenCode 本地数据库，生成 token 用量台账 |
+| `telemetry/` | `token-usage.md` / `token-usage.csv`：本会话累计 token 快照 |
 
 ## 当前可行方案一句话
 
@@ -61,6 +63,22 @@ OV02E10 ──MIPI CSI2──▶ IVSC (mei_csi) ──MIPI CSI2──▶ IPU6 IS
   `intel/ipu6-camera-hal`、`intel/ipu6-camera-bins`
 - 本机已知 Linux 现象：Ubuntu Launchpad #2166564（Precision 5690：`8086:7d19` + `OVTI02E1` +
   `INTC10D0`(IVSC SPI) + `INTC10CF`(mei-csi swnode)；休眠后 IVSC 固件不重载导致摄像头死掉）
+
+## Token 用量统计
+
+`tools/token_usage.py` 以只读方式读取 OpenCode 本地数据库（`~/.local/share/opencode/opencode.db`，
+可用 `--db` 覆盖），从 `session_v2` 取当前会话（`$OPENCODE_SESSION_ID`，可用 `--session` 覆盖）的
+权威累计计数，并在 `telemetry/token-usage.csv` 追加变化快照、重写 `telemetry/token-usage.md`。
+
+```bash
+python tools/token_usage.py --label "M1"     # 记录一次快照（计数未变则不追加）
+python tools/token_usage.py --json           # 只打印 JSON
+```
+
+口径：`reported_tokens_total = input + output + reasoning + cache_read + cache_write`（OpenCode
+原始计数之和；本会话 prompt 大部分命中缓存，故 `cache_read` 占大头）。`input + output + reasoning`
+为非缓存 token 量；`output` 与 `reasoning` 分开统计。最新累计见
+[`telemetry/token-usage.md`](telemetry/token-usage.md)。
 
 ## License
 

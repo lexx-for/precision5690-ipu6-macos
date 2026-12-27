@@ -1,0 +1,7 @@
+reference/
+build/
+captures/
+firmware/
+*.o
+*.dSYM/
+.DS_Store

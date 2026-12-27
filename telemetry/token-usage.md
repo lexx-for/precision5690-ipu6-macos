@@ -8,20 +8,20 @@ in-flight turn is not yet included in the latest snapshot.
 ## Latest snapshot
 
 - Session: `ses_d495dc3c5ffde8jyuldBXvtyxT` — Intel MTL AVStream 摄像头黑苹果驱动
-- Window (UTC): 2026-12-27T08:33:35Z → 2026-12-27T09:47:26Z
-- Snapshot (UTC): 2026-12-27T09:47:28Z (label: `baseline`)
+- Window (UTC): 2026-12-27T08:33:35Z → 2026-12-27T10:01:20Z
+- Snapshot (UTC): 2026-12-27T10:01:30Z (label: `github-repo`)
 - Model / agent: `deepseek-v4.1-flash-free` / `build`
-- Assistant calls seen: 109 (with token records: 108)
+- Assistant calls seen: 134 (with token records: 133)
 - Cost stored by OpenCode: $0.000000
 
 | Metric | Tokens |
 |---|---:|
-| Input (uncached prompt) | 394,014 |
-| Output | 85,160 |
-| Reasoning | 64,783 |
-| Cache read (cached prompt) | 10,386,560 |
+| Input (uncached prompt) | 419,408 |
+| Output | 95,541 |
+| Reasoning | 81,278 |
+| Cache read (cached prompt) | 12,091,008 |
 | Cache write | 0 |
-| **Reported total (sum of the above)** | **10,930,517** |
+| **Reported total (sum of the above)** | **12,687,235** |
 
 `reported_tokens_total` = input + output + reasoning + cache_read + cache_write, i.e. raw
 OpenCode counters added up (cache reads dominate because the prompt is mostly re-sent prefix).
@@ -31,7 +31,7 @@ Input + output + reasoning is the non-cached token volume.
 
 | Model | Calls | Input | Output | Reasoning | Cache read | Cache write | Cost USD |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `opencode/deepseek-v4.1-flash-free` | 86 | 305,739 | 69,112 | 45,116 | 9,172,736 | 0 | 0.000000 |
+| `opencode/deepseek-v4.1-flash-free` | 111 | 331,133 | 79,493 | 61,611 | 10,877,184 | 0 | 0.000000 |
 | `westlake-hpc/deepseek-flash` | 22 | 86,930 | 8,149 | 19,443 | 976,832 | 0 | 0.000000 |
 
 Note: per-model sums come from individual assistant messages and can differ slightly from the
@@ -43,6 +43,7 @@ totals above as authoritative.
 | Snapshot (UTC) | Label | Calls | Input | Output | Reasoning | Cache read | Cache write | Cost USD | Reported total |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 2026-12-27T09:47:28Z | baseline | 109 | 394,014 | 85,160 | 64,783 | 10,386,560 | 0 | 0.000000 | 10,930,517 |
+| 2026-12-27T10:01:30Z | github-repo | 134 | 419,408 | 95,541 | 81,278 | 12,091,008 | 0 | 0.000000 | 12,687,235 |
 
 Raw data: [`token-usage.csv`](token-usage.csv). Re-run `python tools/token_usage.py --label <tag>`
 to record a new snapshot (or from macOS/Linux with `OPENCODE_DB` pointing at the DB and `--session`).

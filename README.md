@@ -3,8 +3,9 @@
 目标：在 **Dell Precision 5690 黑苹果**（Meteor Lake-H，IPU6EP-MTL，`8086:7d19`）上，
 用自研 macOS 驱动栈让内置摄像头出画面，不依赖 Linux / Windows / 虚拟机。
 
-> 状态：Phase 0/1 脚手架已建（recon 脚本 + kext 骨架 + 参考源码）。需要把 `captures/` 里的
-> 本机抓取结果和 macOS 上的编译测试带回来才能推进 gate。
+> 状态（2026-12-27）：**Windows 本机 M0 采集已完成**（PnP 拓扑、完整 DSDT、IPU6/LJCA/IVSC/OV02E10 驱动信息、
+> IVSC 固件与 OV02E10 配置已提取，见 `docs/01-hardware.md` §6）。kext 骨架尚未在 macOS 上编译；
+> 仍缺：完整 SSDT 与 DSDT 反汇编（iasl）、PCI 配置空间、黑苹果侧 ioreg、Linux 栈基线。
 
 ## 目录
 
@@ -14,7 +15,8 @@
 | `docs/01-hardware.md` | 本机已核实硬件/拓扑/ID 事实 |
 | `docs/02-architecture.md` | kext + 用户态 + Camera Extension 的接口设计 |
 | `docs/03-bringup-gates.md` | M0–M5 阶段与每阶段的通过/放弃判据 |
-| `scripts/recon-linux.sh` | 在 Precision 5690 的 Linux Live USB 上抓 ACPI/USB/PCI/media 全量信息 |
+| `scripts/recon-windows.ps1` | 在 Precision 5690 的 **Windows 本机**（非管理员）采集 PnP/DSDT/驱动包固件；已实际运行 |
+| `scripts/recon-linux.sh` | 在 Precision 5690 的 Linux Live USB（裸机）上抓 ACPI/USB/PCI/media 全量信息 |
 | `scripts/recon-macos.sh` | 在黑苹果侧抓系统/PCI/USB/ioreg 信息 |
 | `kext/` | `P5690IPU6.kext` 骨架（PCI IPU6 probe + LJCA USB probe + BAR 寄存器 dump） |
 | `reference/` | 上游 Linux 源码（gitignore，`scripts/fetch-reference.sh` 生成） |
@@ -38,8 +40,11 @@ OV02E10 ──MIPI CSI2──▶ IVSC (mei_csi) ──MIPI CSI2──▶ IPU6 IS
 
 ## 立即可做的三步
 
-1. 在 Precision 5690 上启动 Ubuntu/Fedora Live USB（先不装任何东西，选 "Try"），
-   把本目录拷进去，`sudo ./scripts/recon-linux.sh`，把 `captures/linux-*.tar.gz` 带回来。
+0. **（已完成）** Windows 本机运行 `powershell -ExecutionPolicy Bypass -File .\scripts\recon-windows.ps1`，
+   得到 PnP 拓扑、DSDT、IVSC 固件（`firmware/ivsc/`）与驱动包清单。
+1. 剩余 M0 项：在 Precision 5690 上启动 Ubuntu/Fedora Live USB（裸机，**不要在 VMware 里跑**——
+   VM 看不到宿主 ACPI/PCI，具体见 `docs/01-hardware.md` §6.4），把本目录拷进去，
+   `sudo ./scripts/recon-linux.sh`，把 `captures/linux-*.tar.gz` 带回来。
    若想顺便验证硬件本身：按 `docs/01-hardware.md` 安装 `intel-ipu6-drivers` DKMS + HAL 后
    再跑一次 recon（包含 media 拓扑与固件路径）。
 2. 在黑苹果侧 `./scripts/recon-macos.sh`（需要 `acpidump`，或用 OpenCore SysReport）。

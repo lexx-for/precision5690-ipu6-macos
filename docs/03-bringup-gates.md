@@ -5,8 +5,8 @@ CSE 固件认证走不通，就不在 M3 之后继续投入，改道（外置 US
 
 | Gate | 一句话 | 预估 | 当前状态 |
 |---|---|---|---|
-| M0 | Recon：ACPI / USB / PCI / media 全量事实 | 1–2 周 | **进行中**：脚本与骨架已就绪，等真机 `captures/` |
-| M1 | LJCA USB 通信 + SPI/I2C/GPIO + IVSC 固件启动 | 1.5–3 月 | 未开始（Phase 0 只读探针已写） |
+| M0 | Recon：ACPI / USB / PCI / media 全量事实 | 1–2 周 | **进行中**：Windows 本机采集已完成（PnP、DSDT、驱动包固件）；剩完整 SSDT、DSDT 反汇编、PCI 配置空间、macOS 侧 ioreg |
+| M1 | LJCA USB 通信 + SPI/I2C/GPIO + IVSC 固件启动 | 1.5–3 月 | 未开始（**IVSC 固件已找到**：`firmware/ivsc/`，含 OVTI02E1 专用包）；Phase 0 USB 探针已写 |
 | M2 | IPU6 上电 + CSE 固件认证 + IOMMU/syscom/ISYS 启动 | 2–4 月 | 未开始（只读 dump 已写） |
 | M3 | CSI-2 收流 + OV02E10 出图 + IVSC 桥接，拿到第一帧 raw | 1.5–3 月 | 未开始 |
 | M4 | UserClient + 软 ISP + Camera Extension 端到端出画面 | 1–2 月 | 未开始 |
@@ -161,7 +161,10 @@ CSE 固件认证走不通，就不在 M3 之后继续投入，改道（外置 US
 
 | 产物 | 对应 gate | 状态 |
 |---|---|---|
-| `scripts/recon-linux.sh`、`scripts/recon-macos.sh` | M0 | 已写，`bash -n` 通过；等真机运行 |
+| `scripts/recon-windows.ps1` | M0 | 已在 Precision 5690 的 Windows 上运行：PnP 9 个相关设备、DSDT 629,637 B、驱动包清单 32 KB、固件 27 个文件 + SHA256 |
+| `firmware/ivsc/` | M1 | 从 Windows `ivsc.inf` 驱动包提取：基础固件 `ivsc_fw_a{0,1,1_prod}.bin` + OVTI02E1 专用包/配置（`firmware/windows-extract/SHA256SUMS.txt`） |
+| `reference/windows/` | M1–M4 | Windows 驱动 INF（IVSC/ov02e10/iaisp64/SpiOed/UsbI2c/UsbSpi/UsbGpio/CvfUsbBridge）与 OV02E10 的 aiqb/xml/cpf |
+| `scripts/recon-linux.sh`、`scripts/recon-macos.sh` | M0 剩余 | 已写，`bash -n` 通过；等裸机 Linux Live 与 macOS 运行 |
 | `kext/IPU6Regs.hpp`、`kext/P5690IPU6.{hpp,cpp}` | M0/Phase 0 | 已写：只读 dump Buttress 寄存器 + 安全位；未在 macOS 编译（本机无 SDK） |
 | `kext/P5690LJCA.{hpp,cpp}` | M1 起点 | 已写：Phase 0 匹配 `8086:0b63`、记录 VID/PID；未编译 |
 | `kext/Info.plist`、`kext/Makefile` | M0 | 已写；Makefile 用 `xcrun`，`make install` 走 `kmutil` |
@@ -169,6 +172,11 @@ CSE 固件认证走不通，就不在 M3 之后继续投入，改道（外置 US
 | `reference/*` | 全程 | 已拉取（.gitignore）；`linux/` 为主线的 73 个相关文件稀疏检出 |
 | `docs/00..03` | — | 已完成 |
 
-**下一步（需要用户在真机上做）**：跑 M0 的两个 recon 脚本并带回 `captures/*.tar.gz`；在黑苹果上 `cd kext && make`，
-用 `kextutil -n -d build/P5690IPU6.kext` 校验依赖后 `sudo kextload build/P5690IPU6.kext`，把
-`ioreg -l | grep -i P5690` 与 `log show --last 2m --predicate 'eventMessage CONTAINS "P5690"'` 的输出带回。
+**下一步**：无需先做 VMware 虚拟机。剩余 M0 项按需补齐：
+- 完整 SSDT / DSDT 反汇编：把 `captures/windows-acpi/DSDT.bin` 拷到 macOS/Linux 用 `iasl -d` 反汇编；
+  动态 SSDT 需裸机 Linux Live 或管理员 `acpidump`/RWEverything；拿到后重点看 `\_SB.PC00.LNK1`（OV02E10 的
+  `_CRS`/I2C 地址/GPIO）与 `\_SB.PC00.SPFD`/`IPU0` 的电源资源和 `_DSM`。
+- Linux 栈基线（可选但推荐）：裸机 Linux Live 跑 `scripts/recon-linux.sh`（VMware 虚拟机拿不到宿主 PCI/ACPI）。
+- 黑苹果侧：跑 `scripts/recon-macos.sh`；`cd kext && make`，`kextutil -n -d build/P5690IPU6.kext` 校验依赖后
+  `sudo kextload build/P5690IPU6.kext`，把 `ioreg -l | grep -i P5690` 与
+  `log show --last 2m --predicate 'eventMessage CONTAINS "P5690"'` 的输出带回。

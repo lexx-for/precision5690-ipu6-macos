@@ -44,7 +44,7 @@ OV02E10 ─MIPI CSI-2─▶ IVSC (INTC10D0, CSI-2 bridge) ─MIPI CSI-2─▶ IP
 | 阶段 | 内容 | 乐观 | 现实 | 关键风险 |
 |---|---|---|---|---|
 | M0 | recon（Linux Live + macOS）、ACPI 表确认 `_CRS`/`_DEP`/GPIO/电源资源 | 1 周 | 2 周 | 传感器/IVSC 的 ACPI 资源藏在 `_CRS`/`_DSD` 里，需 `iasl -d` 逐表读 |
-| M1 | LJCA USB 协议（bulk in/out、命令队列）+ SPI/I2C/GPIO 三路 + IVSC 固件加载与启动（`vsc-tp`、`vsc-fw-loader`） | 1.5 月 | 3 月 | LJCA 私有协议细节；IVSC 固件缺失（ivsc-driver 仓库不含固件，需从 Windows 驱动/LVFS 取）；I2C 时序 |
+| M1 | LJCA USB 协议（bulk in/out、命令队列）+ SPI/I2C/GPIO 三路 + IVSC 固件加载与启动（`vsc-tp`、`vsc-fw-loader`） | 1.5 月 | 3 月 | LJCA 私有协议细节；**IVSC 固件已解决**（Windows 驱动包 `firmware/ivsc/`：基础固件 + OVTI02E1 专用包）；I2C 时序 |
 | M2 | IPU6：BAR0、Buttress 上电（ISYS+PSYS 域）、CSE IPC 认证（`FW_SOURCE_BASE` + `BOOT_LOAD` + `AUTH_RUN`）、IPU6 IOMMU、syscom 队列、ISYS 固件启动 | 2 月 | 4 月 | **Go/No-Go**：CSE 认证是否允许非 Apple/非 Windows 签名的固件；secure_mode；MSI 中断路由 |
 | M3 | DWC CSI-2 PHY 配置、CSI2 口映射、OV02E10 上电序列（LJCA GPIO + I2C 寄存器表）、IVSC `mei_csi` 透传/桥接、拿到第一帧 raw | 1.5 月 | 3 月 | 多实体链路（IPU6↔IVSC↔sensor）时序；lane 极性/频率；无逻辑分析仪时靠 MMIO 状态机寄存器定位 |
 | M4 | IOUserClient + DMA 环形缓冲、用户态 debayer/AE/AWB、Camera Extension 打包 | 1 月 | 2 月 | Camera Extension 签名/entitlement（本地开发可用 ad-hoc + SIP 放宽，或先做 `chpk` 预览进程验证） |
